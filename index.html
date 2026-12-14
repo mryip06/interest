@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利息計算：本利和、單利息、複利率、實際年利率 | Interest Calculation Interactive Quiz</title>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-color: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --correct-color: #16a34a;
+      --correct-bg: #dcfce7;
+      --wrong-color: #dc2626;
+      --wrong-bg: #fee2e2;
+      --steps-bg: #f8fafc;
+      --steps-border: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+    }
+
+    /* Start Screen Controls */
+    .controls-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .select-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header-section h1 {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      margin-bottom: 10px;
+    }
+
+    .header-section .topic-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    #start-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .start-btn {
+      background: var(--primary-color);
+      color: #fff;
+      border: none;
+      padding: 14px 36px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .start-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Quiz Screen Layout */
+    #quiz-screen {
+      display: none;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 25px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 30px 0 15px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .question-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 22px;
+      background: #fff;
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .scenario-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary-color);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 15px;
+      font-size: 0.98rem;
+    }
+
+    .sub-part-card {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+
+    .sub-part-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #334155;
+    }
+
+    .mcq-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .mcq-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .mcq-option:hover {
+      background: #f8fafc;
+    }
+
+    .mcq-option input[type="radio"] {
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .input-row label {
+      font-weight: 500;
+    }
+
+    .input-row input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      width: 150px;
+    }
+
+    .check-btn {
+      background: var(--primary-color);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .check-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--correct-bg);
+      color: var(--correct-color);
+      border: 1px solid #bbf7d0;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: var(--wrong-bg);
+      color: var(--wrong-color);
+      border: 1px solid #fecaca;
+    }
+
+    .steps {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--steps-bg);
+      border-left: 3px solid var(--steps-border);
+      border-radius: 4px;
+      font-size: 0.92rem;
+      display: none;
+      color: #334155;
+    }
+
+    .steps.visible {
+      display: block;
+    }
+
+    /* Score Banner */
+    #score-banner {
+      display: none;
+      padding: 18px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .grade-good { background: var(--correct-bg); color: var(--correct-color); border: 2px solid var(--correct-color); }
+    .grade-nice { background: #e0f2fe; color: #0284c7; border: 2px solid #0284c7; }
+    .grade-ok { background: #fef3c7; color: #d97706; border: 2px solid #d97706; }
+    .grade-tryagain { background: var(--wrong-bg); color: var(--wrong-color); border: 2px solid var(--wrong-color); }
+
+    .bottom-actions {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .submit-all-btn, .retake-btn {
+      padding: 12px 32px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .submit-all-btn {
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    .submit-all-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .retake-btn {
+      background: #475569;
+      color: #fff;
+      display: none;
+      margin-left: 10px;
+    }
+
+    .retake-btn:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Language and Mode Selectors -->
+  <div class="controls-row" id="top-controls">
+    <select id="lang-select" class="select-control" onchange="changeLanguage()">
+      <option value="zh" selected>繁體中文</option>
+      <option value="en">English</option>
+    </select>
+    <select id="mode-select" class="select-control" onchange="changeMode()">
+      <option value="quiz" selected>測驗模式 (Quiz Mode)</option>
+      <option value="exercise">練習模式 (Exercise Mode)</option>
+    </select>
+  </div>
+
+  <div class="header-section">
+    <h1 id="ui-title">利息計算：本利和、單利息、複利率、實際年利率</h1>
+    <div class="topic-badge" id="ui-topic">Topic: 利息計算與實際年利率 (Interest Calculation & Effective Rate)</div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <button class="start-btn" id="start-btn" onclick="startQuiz()">開始練習 / Start</button>
+  </div>
+
+  <!-- QUIZ / EXERCISE SCREEN -->
+  <div id="quiz-screen">
+    <div class="quiz-header">
+      <div><span id="ui-progress-label">進度</span>: <span id="progress-text">0 / 40</span></div>
+      <div id="timer-display">時間: 0s</div>
+    </div>
+
+    <!-- Final Grade Banner -->
+    <div id="score-banner"></div>
+
+    <!-- Section 1: MCQs -->
+    <div class="section-title" id="ui-sec1-title">第一部分：多項選擇題 (MCQ 1 - 10)</div>
+    <div id="mcq-container"></div>
+
+    <!-- Section 2: Structural Questions -->
+    <div class="section-title" id="ui-sec2-title">第二部分：結構題 (Structural Questions 11 - 20)</div>
+    <div id="structural-container"></div>
+
+    <div class="bottom-actions">
+      <button class="submit-all-btn" id="finish-btn" onclick="submitQuiz()">提交並評分 / Complete Quiz</button>
+      <button class="retake-btn" id="retake-btn" onclick="retakeQuiz()">重新開始 / Retake</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ==========================================================
+     1. SECURE JAVASCRIPT ANSWERS & LOOKUP (40 SCORABLE POINTS)
+     ========================================================== */
+  const quizAnswers = {
+    1: "B",
+    2: "C",
+    3: "C",
+    4: "B",
+    5: "B",
+    6: "B",
+    7: "C",
+    8: "B",
+    9: "B",
+    10: "C",
+    "11a": "144000",
+    "11b": "10800",
+    "11c": "154800",
+    "12a": "65400",
+    "12b": "64896",
+    "12c": "504",
+    "13a": "4",
+    "13b": "54122",
+    "13c": "4122",
+    "14a": "1.5",
+    "14b": "84910",
+    "14c": "6.14",
+    "15a": "4800",
+    "15b": "104907",
+    "15c": "4.91",
+    "16a": "1.03",
+    "16b": "6",
+    "16c": "22510",
+    "17a": "1800",
+    "17b": "1910",
+    "17c": "110",
+    "18a": "12.36",
+    "18b": "12.55",
+    "18c": "12.68",
+    "19a": "102427",
+    "19b": "0.3",
+    "19c": "106173",
+    "20a": "2",
+    "20b": "1.0824",
+    "20c": "46192"
+  };
+
+  /* ==========================================================
+     2. MULTI-LANGUAGE DICTIONARY (ZH / EN)
+     ========================================================== */
+  const i18n = {
+    zh: {
+      title: "利息計算：本利和、單利息、複利率、實際年利率",
+      topicBadge: "課題：利息計算與實際年利率",
+      startBtn: "開始練習",
+      progressLabel: "進度",
+      timePrefix: "時間",
+      submitIndividual: "提交答案",
+      submitAll: "完成測驗並獲取成績",
+      retakeBtn: "重新開始",
+      sec1: "第一部分：多項選擇題 (Q1 - Q10)",
+      sec2: "第二部分：結構多步驟題 (Q11 - Q20)",
+      correctText: "正確！答得很好。",
+      wrongText: "不正確。正確答案為：",
+      gradeGood: "優秀 (Good)！完美掌握利息與實際年利率概念！",
+      gradeNice: "良好 (Nice)！整體理解清晰，請留意少數運算細節。",
+      gradeOk: "及格 (OK)！建議複習複利息與實際年利率公式。",
+      gradeTryAgain: "再接再厲 (Try Again)！請仔細閱讀題解步驟並重新練習。",
+      placeholderNum: "輸入數值",
+      answeredSuffix: "已作答",
+      questions: {
+        1: { title: "1. 本金 $50,000，年利率 3%，以單利息計算 4 年後的利息是多少？", options: ["A. $1,500", "B. $6,000", "C. $56,000", "D. $60,000"], steps: "步驟：<br>單利息公式：<em>I = P × R% × T</em><br>代入數值：<em>I = 50,000 × 0.03 × 4 = $6,000</em>。<br>因此正確答案是 <strong>B</strong>。" },
+        2: { title: "2. 詠賢存入 $80,000，年利率 2% 按單利息計算，需時多少年才可得利息 $6,400？", options: ["A. 3 年", "B. 3.5 年", "C. 4 年", "D. 5 年"], steps: "步驟：<br>由 <em>I = P × R% × T</em> 可得：<br><em>T = I / (P × R%) = 6,400 / (80,000 × 0.02) = 6,400 / 1,600 = 4 年</em>。<br>因此正確答案是 <strong>C</strong>。" },
+        3: { title: "3. 家俊存入本金 $P，年利率 5% 按單利息計算。若本利和為原來本金的 2 倍，需時多少年？", options: ["A. 10 年", "B. 15 年", "C. 20 年", "D. 25 年"], steps: "步驟：<br>本利和為 2P，代表所得利息 <em>I = 2P - P = P</em>。<br><em>P = P × 0.05 × T ⇒ T = 1 / 0.05 = 20 年</em>。<br>因此正確答案是 <strong>C</strong>。" },
+        4: { title: "4. 若一筆存款 18 個月後取得單利息 $2,700，年利率為 3.6%，求本金。", options: ["A. $40,000", "B. $50,000", "C. $60,000", "D. $75,000"], steps: "步驟：<br>時間 <em>T = 18 / 12 = 1.5 年</em>。<br>由 <em>I = P × R% × T</em> 得：<br><em>P = 2,700 / (0.036 × 1.5) = 2,700 / 0.054 = $50,000</em>。<br>因此正確答案是 <strong>B</strong>。" },
+        5: { title: "5. 本金 $40,000，年利率 4%，每年結算一次，以複利率計算 2 年後的本利和。", options: ["A. $43,200", "B. $43,264", "C. $3,264", "D. $44,000"], steps: "步驟：<br>複利本利和公式：<em>A = P(1 + r%)^n</em><br>代入數值：<em>A = 40,000 × (1 + 0.04)^2 = 40,000 × 1.0816 = $43,264</em>。<br>因此正確答案是 <strong>B</strong>。" },
+        6: { title: "6. 本金 $20,000，年利率 6%，每半年結算一次，求 1 年後的複利息。", options: ["A. $1,200", "B. $1,218", "C. $21,218", "D. $1,236"], steps: "步驟：<br>半年期利率 <em>r = 6% / 2 = 3%</em>，期數 <em>n = 1 × 2 = 2</em>。<br>本利和 <em>A = 20,000 × (1 + 0.03)^2 = 20,000 × 1.0609 = $21,218</em>。<br>複利息 <em>CI = 21,218 - 20,000 = $1,218</em>。<br>因此正確答案是 <strong>B</strong>。" },
+        7: { title: "7. 某儲蓄戶口提供年利率 4%，每季結息一次。一年內的結息期數 (n) 是多少？", options: ["A. 1", "B. 2", "C. 4", "D. 12"], steps: "步驟：<br>一年有 4 個季度，每季結算一次代表每年結息期數為 4。<br>因此正確答案是 <strong>C</strong>。" },
+        8: { title: "8. 年名義利率為 6%，每半年結算一次，求實際年利率 (ER)。", options: ["A. 6.00%", "B. 6.09%", "C. 6.12%", "D. 6.18%"], steps: "步驟：<br>實際年利率公式：<em>ER = (1 + r/m)^m - 1</em><br><em>ER = (1 + 0.06 / 2)^2 - 1 = (1.03)^2 - 1 = 1.0609 - 1 = 0.0609 = 6.09%</em>。<br>因此正確答案是 <strong>B</strong>。" },
+        9: { title: "9. 計劃 A 提供年利率 5% 每年結息一次；計劃 B 提供年利率 5% 每月結息一次。哪個計劃的利息回報較高？", options: ["A. 計劃 A", "B. 計劃 B", "C. 兩者相同", "D. 無法確定"], steps: "步驟：<br>在相同名義年利率下，結息頻率愈高（計劃 B 每年結息 12 次 vs 計劃 A 每年 1 次），利疊利效果愈顯著，其實際年利率 (ER) 愈高。<br>因此正確答案是 <strong>B</strong>。" },
+        10: { title: "10. 年名義利率為 12%，每月結算一次。該存款的實際年利率約為：", options: ["A. 12.00%", "B. 12.36%", "C. 12.68%", "D. 13.00%"], steps: "步驟：<br><em>ER = (1 + 0.12 / 12)^12 - 1 = (1.01)^12 - 1 ≈ 1.126825 - 1 ≈ 12.68%</em>。<br>因此正確答案是 <strong>C</strong>。" },
+
+        // Structural questions
+        11: {
+          scenario: "<strong>情境題 11：大文的定期儲蓄</strong><br>大文的月薪為 $30,000。他將一整年總薪金的 40% 存入銀行作定期存款，為期 3 年。",
+          parts: {
+            a: { title: "(a) 計算大文存入銀行的本金金額 ($)：", steps: "步驟：<br>全年薪金 = <em>$30,000 × 12 = $360,000</em><br>存入本金 = <em>$360,000 × 40% = $144,000</em>。" },
+            b: { title: "(b) 若銀行提供年利率 2.5% 的單利息，計算 3 年後的利息總額 ($)：", steps: "步驟：<br>單利息 = <em>P × R% × T = $144,000 × 0.025 × 3 = $10,800</em>。" },
+            c: { title: "(c) 計算 3 年後大文所得的本利和 ($)：", steps: "步驟：<br>本利和 = <em>本金 + 利息 = $144,000 + $10,800 = $154,800</em>。" }
+          }
+        },
+        12: {
+          scenario: "<strong>情境題 12：國光的貸款比較</strong><br>國光向財務機構借入 $60,000 用作進修，借貸期為 2 年。",
+          parts: {
+            a: { title: "(a) 若貸款按單利息計算，年利率為 4.5%，求 2 年後的總還款額（本利和）($)：", steps: "步驟：<br>單利息 = <em>60,000 × 0.045 × 2 = $5,400</em><br>總還款額 = <em>$60,000 + $5,400 = $65,400</em>。" },
+            b: { title: "(b) 若改為以年利率 4%、每年結息一次的複利息計算，求 2 年後的總還款額 ($)：", steps: "步驟：<br>複利本利和 = <em>60,000 × (1 + 0.04)^2 = 60,000 × 1.0816 = $64,896</em>。" },
+            c: { title: "(c) 複利息方案比單利息方案可節省多少利息支出 ($)：", steps: "步驟：<br>節省金額 = <em>$65,400 - $64,896 = $504</em>。" }
+          }
+        },
+        13: {
+          scenario: "<strong>情境題 13：永光的複利投資</strong><br>永光將 $50,000 存入銀行，年利率為 4%，每半年結算一次，存款期為 2 年。",
+          parts: {
+            a: { title: "(a) 在整個 2 年期內，一共有多少個結息期 (期)？", steps: "步驟：<br>每年結算 2 次，2 年共有 <em>2 × 2 = 4 期</em>。" },
+            b: { title: "(b) 計算 2 年後永光所獲得的本利和（取最接近的元）($)：", steps: "步驟：<br>半期息率 = <em>4% / 2 = 2%</em><br><em>A = 50,000 × (1 + 0.02)^4 = 50,000 × 1.082432 = $54,121.6 ≈ $54,122</em>。" },
+            c: { title: "(c) 計算 2 年後所得的複利息總額（取最接近的元）($)：", steps: "步驟：<br>複利息 = <em>$54,122 - $50,000 = $4,122</em>。" }
+          }
+        },
+        14: {
+          scenario: "<strong>情境題 14：銀行按季結息存款</strong><br>美美把一筆款項存入富貴銀行，年利率為 6%，每季（每三個月）結算複利息一次，為期 1 年。",
+          parts: {
+            a: { title: "(a) 每季的利率是多少百分比 (%)？（只需輸入數字，如 5.5）", steps: "步驟：<br>季利率 = <em>6% / 4 = 1.5%</em>。" },
+            b: { title: "(b) 若美美存入本金 $80,000，計算 1 年後所獲得的本利和（取最接近的元）($)：", steps: "步驟：<br><em>A = 80,000 × (1 + 0.015)^4 = 80,000 × 1.06136355 ≈ $84,910</em>。" },
+            c: { title: "(c) 求這項存款計劃的實際年利率 (ER)（以 % 表示，準確至兩位小數，如 8.88）：", steps: "步驟：<br><em>ER = (1 + 0.015)^4 - 1 ≈ 1.061364 - 1 = 6.14%</em>。" }
+          }
+        },
+        15: {
+          scenario: "<strong>情境題 15：銀行存款計劃大比拼</strong><br>凱倫打算將 $100,000 存入銀行 1 年，考慮以下兩個計劃：<br>• 計劃 A：年利率 4.8%，每年結息一次。<br>• 計劃 B：年利率 4.8%，每月結算複利息一次。",
+          parts: {
+            a: { title: "(a) 計算計劃 A 在 1 年後所得的利息金額 ($)：", steps: "步驟：<br>計劃 A 利息 = <em>$100,000 × 4.8% = $4,800</em>。" },
+            b: { title: "(b) 計算計劃 B 在 1 年後的本利和（取最接近的元）($)：", steps: "步驟：<br>月利率 = <em>4.8% / 12 = 0.4% = 0.004</em><br><em>A = 100,000 × (1 + 0.004)^12 = 100,000 × 1.0490702 ≈ $104,907</em>。" },
+            c: { title: "(c) 計算計劃 B 的實際年利率 (ER)（以 % 表示，準確至兩位小數，如 5.55）：", steps: "步驟：<br><em>ER = (1.004)^12 - 1 ≈ 4.91%</em>。" }
+          }
+        },
+        16: {
+          scenario: "<strong>情境題 16：梓健的半年結算利息反求</strong><br>梓健把 $20,000 存入銀行，每半年計算複利息一次。1 年後，他取回的本利和是 $21,218。",
+          parts: {
+            a: { title: "(a) 設半年的利率為 r%，計算 (1 + r%) 的數值（保留兩位小數，如 1.05）：", steps: "步驟：<br>1 年共有 2 個半年期：<br><em>20,000 × (1 + r%)^2 = 21,218</em><br><em>(1 + r%)^2 = 1.0609 ⇒ 1 + r% = √1.0609 = 1.03</em>。" },
+            b: { title: "(b) 求該銀行的年名義利率百分比 (%)：", steps: "步驟：<br>半年利率 = <em>3%</em>，年名義利率 = <em>3% × 2 = 6%</em>。" },
+            c: { title: "(c) 若梓健將同一筆本金存放 2 年，求 2 年後的本利和（取最接近的元）($)：", steps: "步驟：<br>2 年共 4 個半年期：<br><em>A = 20,000 × (1.03)^4 = 20,000 × 1.1255088 ≈ $22,510</em>。" }
+          }
+        },
+        17: {
+          scenario: "<strong>情境題 17：志康的單利與複利差距</strong><br>志康把獎學金 $10,000 存入銀行，存款期為 3 年，年利率為 6%。",
+          parts: {
+            a: { title: "(a) 若以單利息計算，求 3 年後的利息總額 ($)：", steps: "步驟：<br>單利息 = <em>10,000 × 0.06 × 3 = $1,800</em>。" },
+            b: { title: "(b) 若以複利率按年結算一次計算，求 3 年後的複利息總額（取最接近的元）($)：", steps: "步驟：<br>本利和 = <em>10,000 × (1.06)^3 = $11,910.16</em><br>複利息 = <em>11,910.16 - 10,000 = $1,910.16 ≈ $1,910</em>。" },
+            c: { title: "(c) 計算複利息比單利息多出的利息金額（取最接近的元）($)：", steps: "步驟：<br>差額 = <em>$1,910 - $1,800 = $110</em>。" }
+          }
+        },
+        18: {
+          scenario: "<strong>情境題 18：實際年利率與結息頻率</strong><br>某財務公司宣傳其個人貸款名義年利率為 12%。",
+          parts: {
+            a: { title: "(a) 若按半年結息一次，求實際年利率 (ER)（以 % 表示，如 8.88）：", steps: "步驟：<br><em>ER = (1 + 0.06)^2 - 1 = 1.1236 - 1 = 12.36%</em>。" },
+            b: { title: "(b) 若按每季結息一次，求實際年利率 (ER)（以 % 表示，準確至兩位小數，如 5.55）：", steps: "步驟：<br><em>ER = (1 + 0.03)^4 - 1 ≈ 1.125508 - 1 = 12.55%</em>。" },
+            c: { title: "(c) 若按每月結息一次，求實際年利率 (ER)（以 % 表示，準確至兩位小數，如 9.99）：", steps: "步驟：<br><em>ER = (1 + 0.01)^12 - 1 ≈ 1.126825 - 1 = 12.68%</em>。" }
+          }
+        },
+        19: {
+          scenario: "<strong>情境題 19：階梯遞增利率存款</strong><br>大象銀行提供年利率遞增的 2 年期儲蓄計劃，以複利率每月結算：<br>• 首年（第 1 至 12 個月）：年利率為 2.4%。<br>• 次年（第 13 至 24 個月）：年利率為 3.6%。",
+          parts: {
+            a: { title: "(a) 大文存入本金 $100,000，求第 1 年結束時（12 個月後）的本利和（取最接近的元）($)：", steps: "步驟：<br>首年月利率 = <em>2.4% / 12 = 0.2% = 0.002</em><br><em>A1 = 100,000 × (1.002)^12 = 100,000 × 1.02426577 ≈ $102,427</em>。" },
+            b: { title: "(b) 第 2 年的月利率是多少百分比 (%)？（只需輸入數字，如 0.5）", steps: "步驟：<br>次年月利率 = <em>3.6% / 12 = 0.3%</em>。" },
+            c: { title: "(c) 以 (a) 部的 $102,427 作為次年本金，計算 2 年結束時取回的最終本利和（取最接近的元）($)：", steps: "步驟：<br><em>A2 = 102,427 × (1 + 0.003)^12 = 102,427 × 1.0366005 ≈ $106,173</em>。" }
+          }
+        },
+        20: {
+          scenario: "<strong>情境題 20：反求初始存款本金</strong><br>佳業計劃在 2 年後換新車，需要準備 $50,000 資金。他現在打算將一筆資金存入銀行，年利率為 4%，每半年結算複利息一次。",
+          parts: {
+            a: { title: "(a) 計算每半年的利率百分比 (%)：", steps: "步驟：<br>每半年利率 = <em>4% / 2 = 2%</em>。" },
+            b: { title: "(b) 2 年後的複利增長因子 (1 + r%)^n 是多少？（保留四位小數，如 1.0123）：", steps: "步驟：<br>期數 <em>n = 2 × 2 = 4</em>。<br>增長因子 = <em>(1 + 0.02)^4 = 1.082432 ≈ 1.0824</em>。" },
+            c: { title: "(c) 佳業現在最少需存入多少本金，才能在 2 年後取得 $50,000？（取最接近的元）($)：", steps: "步驟：<br><em>P = 50,000 / (1.02)^4 = 50,000 / 1.082432 ≈ $46,192.27 ≈ $46,192</em>。" }
+          }
+        }
+      }
+    },
+    en: {
+      title: "Interest Calculation: Amount, Simple Interest, Compound Interest & Effective Rate",
+      topicBadge: "Topic: Interest Calculation & Effective Annual Rate",
+      startBtn: "Start Quiz / Exercise",
+      progressLabel: "Progress",
+      timePrefix: "Time",
+      submitIndividual: "Submit",
+      submitAll: "Complete Quiz & Get Grade",
+      retakeBtn: "Retake",
+      sec1: "Section 1: Multiple Choice Questions (Q1 - Q10)",
+      sec2: "Section 2: Structural Multi-Part Questions (Q11 - Q20)",
+      correctText: "Correct! Well done.",
+      wrongText: "Incorrect. The correct answer is: ",
+      gradeGood: "Good! Excellent grasp of interest and effective rates!",
+      gradeNice: "Nice! Solid performance with minor calculation slips.",
+      gradeOk: "OK! Recommend reviewing compound interest and ER formulas.",
+      gradeTryAgain: "Try Again! Please study the step solutions and try again.",
+      placeholderNum: "Number",
+      answeredSuffix: "answered",
+      questions: {
+        1: { title: "1. Find the simple interest on $50,000 at 3% p.a. for 4 years.", options: ["A. $1,500", "B. $6,000", "C. $56,000", "D. $60,000"], steps: "Steps:<br>Simple interest formula: <em>I = P × R% × T</em><br><em>I = 50,000 × 0.03 × 4 = $6,000</em>.<br>Correct option is <strong>B</strong>." },
+        2: { title: "2. How long does it take for $80,000 to earn $6,400 simple interest at 2% p.a.?", options: ["A. 3 years", "B. 3.5 years", "C. 4 years", "D. 5 years"], steps: "Steps:<br>From <em>I = P × R% × T</em>:<br><em>T = I / (P × R%) = 6,400 / (80,000 × 0.02) = 4 years</em>.<br>Correct option is <strong>C</strong>." },
+        3: { title: "3. How long will it take for a principal $P to double at a simple interest rate of 5% p.a.?", options: ["A. 10 years", "B. 15 years", "C. 20 years", "D. 25 years"], steps: "Steps:<br>Doubling means amount = 2P, so interest <em>I = P</em>.<br><em>P = P × 0.05 × T ⇒ T = 1 / 0.05 = 20 years</em>.<br>Correct option is <strong>C</strong>." },
+        4: { title: "4. If $2,700 simple interest is earned after 18 months at 3.6% p.a., find the principal.", options: ["A. $40,000", "B. $50,000", "C. $60,000", "D. $75,000"], steps: "Steps:<br><em>T = 18 / 12 = 1.5 years</em>.<br><em>P = 2,700 / (0.036 × 1.5) = $50,000</em>.<br>Correct option is <strong>B</strong>." },
+        5: { title: "5. Find the compound amount for $40,000 at 4% p.a. compounded annually for 2 years.", options: ["A. $43,200", "B. $43,264", "C. $3,264", "D. $44,000"], steps: "Steps:<br>Compound amount formula: <em>A = P(1 + r%)^n</em><br><em>A = 40,000 × (1 + 0.04)^2 = 40,000 × 1.0816 = $43,264</em>.<br>Correct option is <strong>B</strong>." },
+        6: { title: "6. Find the compound interest on $20,000 at 6% p.a. compounded half-yearly for 1 year.", options: ["A. $1,200", "B. $1,218", "C. $21,218", "D. $1,236"], steps: "Steps:<br>Rate per period <em>r = 6% / 2 = 3%</em>, periods <em>n = 1 × 2 = 2</em>.<br><em>A = 20,000 × (1.03)^2 = $21,218</em>.<br>Compound interest <em>CI = 21,218 - 20,000 = $1,218</em>.<br>Correct option is <strong>B</strong>." },
+        7: { title: "7. An account offers 4% p.a. compounded quarterly. What is the number of compounding periods (n) in a year?", options: ["A. 1", "B. 2", "C. 4", "D. 12"], steps: "Steps:<br>Quarterly compounding means 4 periods per year.<br>Correct option is <strong>C</strong>." },
+        8: { title: "8. If the nominal rate is 6% p.a. compounded half-yearly, find the effective annual rate (ER).", options: ["A. 6.00%", "B. 6.09%", "C. 6.12%", "D. 6.18%"], steps: "Steps:<br><em>ER = (1 + r/m)^m - 1 = (1 + 0.06/2)^2 - 1 = 1.03^2 - 1 = 6.09%</em>.<br>Correct option is <strong>B</strong>." },
+        9: { title: "9. Plan A offers 5% compounded annually; Plan B offers 5% compounded monthly. Which gives a higher return?", options: ["A. Plan A", "B. Plan B", "C. Both are the same", "D. Cannot be determined"], steps: "Steps:<br>For identical nominal rates, higher compounding frequency (monthly > annually) yields a higher effective annual rate.<br>Correct option is <strong>B</strong>." },
+        10: { title: "10. The nominal rate is 12% p.a. compounded monthly. The effective annual rate is approximately:", options: ["A. 12.00%", "B. 12.36%", "C. 12.68%", "D. 13.00%"], steps: "Steps:<br><em>ER = (1 + 0.12/12)^12 - 1 = (1.01)^12 - 1 ≈ 12.68%</em>.<br>Correct option is <strong>C</strong>." },
+
+        // Structural questions
+        11: {
+          scenario: "<strong>Scenario 11: Tai Man's Savings Plan</strong><br>Tai Man's monthly salary is $30,000. He deposits 40% of his total annual salary into a fixed deposit account for 3 years.",
+          parts: {
+            a: { title: "(a) Calculate the principal deposited ($):", steps: "Steps:<br>Annual Salary = <em>$30,000 × 12 = $360,000</em><br>Principal = <em>$360,000 × 40% = $144,000</em>." },
+            b: { title: "(b) If simple interest is 2.5% p.a., find the interest after 3 years ($):", steps: "Steps:<br><em>I = P × R% × T = $144,000 × 0.025 × 3 = $10,800</em>." },
+            c: { title: "(c) Find the total amount received after 3 years ($):", steps: "Steps:<br><em>Amount = Principal + Interest = $144,000 + $10,800 = $154,800</em>." }
+          }
+        },
+        12: {
+          scenario: "<strong>Scenario 12: Kwok Kwong's Loan Comparison</strong><br>Kwok Kwong borrows $60,000 for education for a term of 2 years.",
+          parts: {
+            a: { title: "(a) If simple interest is charged at 4.5% p.a., find the total repayment amount ($):", steps: "Steps:<br><em>I = 60,000 × 0.045 × 2 = $5,400</em><br><em>Amount = $60,000 + $5,400 = $65,400</em>." },
+            b: { title: "(b) If compound interest at 4% p.a. compounded annually is charged, find the total repayment ($):", steps: "Steps:<br><em>Amount = 60,000 × (1.04)^2 = $64,896</em>." },
+            c: { title: "(c) How much interest is saved by choosing the compound plan ($):", steps: "Steps:<br><em>Saved = $65,400 - $64,896 = $504</em>." }
+          }
+        },
+        13: {
+          scenario: "<strong>Scenario 13: Wing Kwong's Compound Investment</strong><br>Wing Kwong deposits $50,000 at 4% p.a. compounded half-yearly for 2 years.",
+          parts: {
+            a: { title: "(a) Find the total number of compounding periods:", steps: "Steps:<br>Compounded twice a year: <em>2 × 2 = 4 periods</em>." },
+            b: { title: "(b) Calculate the amount after 2 years (round to nearest integer) ($):", steps: "Steps:<br><em>A = 50,000 × (1 + 0.02)^4 = $54,121.6 ≈ $54,122</em>." },
+            c: { title: "(c) Calculate the compound interest earned (round to nearest integer) ($):", steps: "Steps:<br><em>CI = $54,122 - $50,000 = $4,122</em>." }
+          }
+        },
+        14: {
+          scenario: "<strong>Scenario 14: Quarterly Compounding Deposit</strong><br>Mei Mei deposits a sum into an account offering 6% p.a. compounded quarterly for 1 year.",
+          parts: {
+            a: { title: "(a) What is the interest rate per quarter (%): (e.g., enter 5.5)", steps: "Steps:<br>Quarterly rate = <em>6% / 4 = 1.5%</em>." },
+            b: { title: "(b) If she deposits $80,000, find the amount after 1 year (to nearest integer) ($):", steps: "Steps:<br><em>A = 80,000 × (1.015)^4 ≈ $84,910</em>." },
+            c: { title: "(c) Find the effective annual rate (ER) (in %, to 2 d.p., e.g. 8.88):", steps: "Steps:<br><em>ER = (1.015)^4 - 1 ≈ 6.14%</em>." }
+          }
+        },
+        15: {
+          scenario: "<strong>Scenario 15: Comparing Deposit Plans</strong><br>Karen considers depositing $100,000 for 1 year under two plans:<br>• Plan A: 4.8% p.a. compounded annually.<br>• Plan B: 4.8% p.a. compounded monthly.",
+          parts: {
+            a: { title: "(a) Calculate the interest earned from Plan A ($):", steps: "Steps:<br><em>Interest = $100,000 × 4.8% = $4,800</em>." },
+            b: { title: "(b) Calculate the amount from Plan B (to nearest integer) ($):", steps: "Steps:<br><em>A = 100,000 × (1 + 0.048/12)^12 = 100,000 × (1.004)^12 ≈ $104,907</em>." },
+            c: { title: "(c) Calculate the effective annual rate (ER) of Plan B (in %, to 2 d.p., e.g. 5.55):", steps: "Steps:<br><em>ER = (1.004)^12 - 1 ≈ 4.91%</em>." }
+          }
+        },
+        16: {
+          scenario: "<strong>Scenario 16: Chi Kin's Half-Yearly Reverse Calculation</strong><br>Chi Kin deposits $20,000 compounded half-yearly. After 1 year, he receives $21,218.",
+          parts: {
+            a: { title: "(a) Let the half-yearly rate be r%. Find the value of (1 + r%) (to 2 d.p., e.g., 1.05):", steps: "Steps:<br><em>20,000 × (1 + r%)^2 = 21,218 ⇒ (1 + r%)^2 = 1.0609 ⇒ 1 + r% = √1.0609 = 1.03</em>." },
+            b: { title: "(b) Find the nominal annual interest rate (%):", steps: "Steps:<br>Half-yearly rate = 3%, so nominal rate = <em>3% × 2 = 6%</em>." },
+            c: { title: "(c) If kept for 2 years, find the amount (to nearest integer) ($):", steps: "Steps:<br><em>A = 20,000 × (1.03)^4 ≈ $22,510</em>." }
+          }
+        },
+        17: {
+          scenario: "<strong>Scenario 17: Difference Between Simple and Compound Interest</strong><br>Chi Hong deposits $10,000 for 3 years at an interest rate of 6% p.a.",
+          parts: {
+            a: { title: "(a) Find simple interest earned after 3 years ($):", steps: "Steps:<br><em>Simple Interest = 10,000 × 0.06 × 3 = $1,800</em>." },
+            b: { title: "(b) Find compound interest compounded annually (to nearest integer) ($):", steps: "Steps:<br><em>A = 10,000 × (1.06)^3 = $11,910.16 ⇒ CI ≈ $1,910</em>." },
+            c: { title: "(c) Find how much more compound interest is earned compared to simple interest ($):", steps: "Steps:<br><em>Difference = $1,910 - $1,800 = $110</em>." }
+          }
+        },
+        18: {
+          scenario: "<strong>Scenario 18: Effective Interest Rate & Compounding Frequency</strong><br>A financial firm advertises a personal loan nominal rate of 12% p.a.",
+          parts: {
+            a: { title: "(a) If compounded half-yearly, find ER (in %, e.g., 8.88):", steps: "Steps:<br><em>ER = (1 + 0.06)^2 - 1 = 12.36%</em>." },
+            b: { title: "(b) If compounded quarterly, find ER (in %, to 2 d.p., e.g., 5.55):", steps: "Steps:<br><em>ER = (1 + 0.03)^4 - 1 ≈ 1.125508 - 1 = 12.55%</em>." },
+            c: { title: "(c) If compounded monthly, find ER (in %, to 2 d.p., e.g., 9.99):", steps: "Steps:<br><em>ER = (1 + 0.01)^12 - 1 ≈ 1.126825 - 1 = 12.68%</em>." }
+          }
+        },
+        19: {
+          scenario: "<strong>Scenario 19: Step-Up Interest Rate Deposit</strong><br>Elephant Bank offers a 2-year savings plan compounded monthly:<br>• Year 1: 2.4% p.a.<br>• Year 2: 3.6% p.a.",
+          parts: {
+            a: { title: "(a) Tai Man deposits $100,000. Find amount at end of Year 1 (to nearest integer) ($):", steps: "Steps:<br><em>A1 = 100,000 × (1 + 0.024/12)^12 = 100,000 × (1.002)^12 ≈ $102,427</em>." },
+            b: { title: "(b) What is the monthly rate in Year 2 (%) (e.g., enter 0.5):", steps: "Steps:<br><em>Monthly rate = 3.6% / 12 = 0.3%</em>." },
+            c: { title: "(c) Using Year 1 amount $102,427, find final amount after Year 2 (to nearest integer) ($):", steps: "Steps:<br><em>A2 = 102,427 × (1 + 0.003)^12 ≈ $106,173</em>." }
+          }
+        },
+        20: {
+          scenario: "<strong>Scenario 20: Finding Initial Principal</strong><br>Kai Yip needs $50,000 in 2 years. The bank offers 4% p.a. compounded half-yearly.",
+          parts: {
+            a: { title: "(a) Find the half-yearly rate (%):", steps: "Steps:<br><em>Rate = 4% / 2 = 2%</em>." },
+            b: { title: "(b) What is growth factor (1 + r%)^n (to 4 d.p., e.g., 1.0123):", steps: "Steps:<br><em>Factor = (1.02)^4 = 1.082432 ≈ 1.0824</em>." },
+            c: { title: "(c) Minimum principal required now to reach $50,000 (to nearest integer) ($):", steps: "Steps:<br><em>P = 50,000 / 1.082432 ≈ $46,192</em>." }
+          }
+        }
+      }
+    }
+  };
+
+  /* ==========================================================
+     3. APP STATE VARIABLES
+     ========================================================== */
+  let currentLang = "zh";
+  let currentMode = "quiz"; // 'quiz' or 'exercise'
+  let timerInterval = null;
+  let secondsElapsed = 0;
+  let score = 0;
+  const totalQuestions = 40; // 10 MCQs + 30 sub-parts
+  const submittedItems = new Set();
+
+  /* ==========================================================
+     4. RENDER DOM QUESTIONS
+     ========================================================== */
+  function renderQuestions() {
+    const dict = i18n[currentLang];
+    const mcqBox = document.getElementById("mcq-container");
+    const structBox = document.getElementById("structural-container");
+
+    mcqBox.innerHTML = "";
+    structBox.innerHTML = "";
+
+    // Render 10 MCQs
+    for (let q = 1; q <= 10; q++) {
+      const qData = dict.questions[q];
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `q-card-${q}`;
+
+      let optionsHtml = "";
+      ["A", "B", "C", "D"].forEach((letter, idx) => {
+        optionsHtml += `
+          <label class="mcq-option" id="opt-label-${q}-${letter}">
+            <input type="radio" name="ans${q}" value="${letter}" onchange="trackProgress('${q}')">
+            <span>${qData.options[idx]}</span>
+          </label>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="question-title">${qData.title}</div>
+        <div class="mcq-options">${optionsHtml}</div>
+        <div class="input-row individual-btn-row" style="display: ${currentMode === 'exercise' ? 'flex' : 'none'};">
+          <button class="check-btn" id="btn${q}" onclick="submitIndividual('${q}', null, 'feedback${q}', 'steps${q}', 'btn${q}')">${dict.submitIndividual}</button>
+        </div>
+        <div id="feedback${q}" class="feedback"></div>
+        <div id="steps${q}" class="steps">${qData.steps}</div>
+      `;
+      mcqBox.appendChild(card);
+    }
+
+    // Render 10 Structural Questions (Q11 - Q20)
+    for (let q = 11; q <= 20; q++) {
+      const qData = dict.questions[q];
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `q-card-${q}`;
+
+      let subPartsHtml = "";
+      ["a", "b", "c"].forEach(sub => {
+        const subData = qData.parts[sub];
+        const scorableId = `${q}${sub}`;
+        subPartsHtml += `
+          <div class="sub-part-card" id="part-card-${scorableId}">
+            <div class="sub-part-title">${subData.title}</div>
+            <div class="input-row">
+              <label for="ans${scorableId}">${currentLang === 'zh' ? '答案' : 'Answer'}: </label>
+              <input type="text" id="ans${scorableId}" placeholder="${dict.placeholderNum}" oninput="trackProgress('${scorableId}')">
+              <button class="check-btn individual-btn-row" id="btn${scorableId}" style="display: ${currentMode === 'exercise' ? 'inline-block' : 'none'};" onclick="submitIndividual('${scorableId}', 'ans${scorableId}', 'feedback${scorableId}', 'steps${scorableId}', 'btn${scorableId}')">${dict.submitIndividual}</button>
+            </div>
+            <div id="feedback${scorableId}" class="feedback"></div>
+            <div id="steps${scorableId}" class="steps">${subData.steps}</div>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="scenario-box">${qData.scenario}</div>
+        ${subPartsHtml}
+      `;
+      structBox.appendChild(card);
+    }
+  }
+
+  /* ==========================================================
+     5. MODE & LANGUAGE TOGGLE
+     ========================================================== */
+  function changeLanguage() {
+    currentLang = document.getElementById("lang-select").value;
+    const dict = i18n[currentLang];
+    document.getElementById("ui-title").textContent = dict.title;
+    document.getElementById("ui-topic").textContent = dict.topicBadge;
+    document.getElementById("start-btn").textContent = dict.startBtn;
+    document.getElementById("ui-progress-label").textContent = dict.progressLabel;
+    document.getElementById("finish-btn").textContent = dict.submitAll;
+    document.getElementById("retake-btn").textContent = dict.retakeBtn;
+    document.getElementById("ui-sec1-title").textContent = dict.sec1;
+    document.getElementById("ui-sec2-title").textContent = dict.sec2;
+    renderQuestions();
+  }
+
+  function changeMode() {
+    currentMode = document.getElementById("mode-select").value;
+    const individualBtns = document.querySelectorAll(".individual-btn-row");
+    individualBtns.forEach(btn => {
+      btn.style.display = currentMode === "exercise" ? "inline-block" : "none";
+    });
+  }
+
+  /* ==========================================================
+     6. START & TIMER
+     ========================================================== */
+  function startQuiz() {
+    document.getElementById("top-controls").style.display = "none";
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz-screen").style.display = "block";
+
+    secondsElapsed = 0;
+    updateTimerText();
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      updateTimerText();
+    }, 1000);
+  }
+
+  function updateTimerText() {
+    const prefix = i18n[currentLang].timePrefix;
+    document.getElementById("timer-display").textContent = `${prefix}: ${secondsElapsed}s`;
+  }
+
+  /* ==========================================================
+     7. PROGRESS TRACKING
+     ========================================================== */
+  function trackProgress(id) {
+    let count = 0;
+    // MCQs
+    for (let i = 1; i <= 10; i++) {
+      const checked = document.querySelector(`input[name="ans${i}"]:checked`);
+      if (checked) count++;
+    }
+    // Structural parts
+    for (let i = 11; i <= 20; i++) {
+      ["a", "b", "c"].forEach(sub => {
+        const inp = document.getElementById(`ans${i}${sub}`);
+        if (inp && inp.value.trim() !== "") count++;
+      });
+    }
+    document.getElementById("progress-text").textContent = `${count} / ${totalQuestions}`;
+  }
+
+  /* ==========================================================
+     8. VERIFICATION: INDIVIDUAL (EXERCISE MODE)
+     ========================================================== */
+  function submitIndividual(scorableId, inputId, feedbackId, stepsId, btnId) {
+    if (submittedItems.has(scorableId)) return;
+    submittedItems.add(scorableId);
+
+    const correct = quizAnswers[scorableId];
+    const dict = i18n[currentLang];
+    let studentInput = "";
+
+    if (inputId) {
+      const inputEl = document.getElementById(inputId);
+      studentInput = inputEl.value.trim();
+      inputEl.disabled = true;
+    } else {
+      // MCQ
+      const selected = document.querySelector(`input[name="ans${scorableId}"]:checked`);
+      studentInput = selected ? selected.value : "";
+      const radios = document.querySelectorAll(`input[name="ans${scorableId}"]`);
+      radios.forEach(r => r.disabled = true);
+    }
+
+    const btnEl = document.getElementById(btnId);
+    if (btnEl) btnEl.disabled = true;
+
+    const feedbackEl = document.getElementById(feedbackId);
+    const stepsEl = document.getElementById(stepsId);
+
+    const isRight = studentInput.toUpperCase() === correct.toUpperCase();
+    if (isRight) {
+      score++;
+      feedbackEl.textContent = dict.correctText;
+      feedbackEl.className = "feedback correct";
+    } else {
+      feedbackEl.textContent = `${dict.wrongText} ${correct}`;
+      feedbackEl.className = "feedback wrong";
+    }
+
+    stepsEl.classList.add("visible");
+  }
+
+  /* ==========================================================
+     9. VERIFICATION: BULK SUBMIT (QUIZ MODE)
+     ========================================================== */
+  function submitQuiz() {
+    clearInterval(timerInterval);
+    const dict = i18n[currentLang];
+    score = 0;
+
+    // Evaluate all 10 MCQs
+    for (let q = 1; q <= 10; q++) {
+      const correct = quizAnswers[q];
+      const selected = document.querySelector(`input[name="ans${q}"]:checked`);
+      const studentInput = selected ? selected.value : "";
+
+      const radios = document.querySelectorAll(`input[name="ans${q}"]`);
+      radios.forEach(r => r.disabled = true);
+
+      const feedbackEl = document.getElementById(`feedback${q}`);
+      const stepsEl = document.getElementById(`steps${q}`);
+
+      if (studentInput.toUpperCase() === correct.toUpperCase()) {
+        score++;
+        feedbackEl.textContent = dict.correctText;
+        feedbackEl.className = "feedback correct";
+      } else {
+        feedbackEl.textContent = `${dict.wrongText} ${correct}`;
+        feedbackEl.className = "feedback wrong";
+      }
+      stepsEl.classList.add("visible");
+
+      const btnEl = document.getElementById(`btn${q}`);
+      if (btnEl) btnEl.disabled = true;
+    }
+
+    // Evaluate all 10 Structural Questions (30 sub-parts)
+    for (let q = 11; q <= 20; q++) {
+      ["a", "b", "c"].forEach(sub => {
+        const scorableId = `${q}${sub}`;
+        const correct = quizAnswers[scorableId];
+        const inputEl = document.getElementById(`ans${scorableId}`);
+        const studentInput = inputEl ? inputEl.value.trim() : "";
+
+        if (inputEl) inputEl.disabled = true;
+
+        const feedbackEl = document.getElementById(`feedback${scorableId}`);
+        const stepsEl = document.getElementById(`steps${scorableId}`);
+
+        if (studentInput === correct) {
+          score++;
+          feedbackEl.textContent = dict.correctText;
+          feedbackEl.className = "feedback correct";
+        } else {
+          feedbackEl.textContent = `${dict.wrongText} ${correct}`;
+          feedbackEl.className = "feedback wrong";
+        }
+        stepsEl.classList.add("visible");
+
+        const btnEl = document.getElementById(`btn${scorableId}`);
+        if (btnEl) btnEl.disabled = true;
+      });
+    }
+
+    // Display Final Score Banner
+    const banner = document.getElementById("score-banner");
+    banner.style.display = "block";
+
+    let gradeMsg = "";
+    let gradeClass = "";
+
+    const pct = (score / totalQuestions) * 100;
+    if (pct >= 85) {
+      gradeMsg = `${dict.gradeGood} (${score} / ${totalQuestions})`;
+      gradeClass = "grade-good";
+    } else if (pct >= 65) {
+      gradeMsg = `${dict.gradeNice} (${score} / ${totalQuestions})`;
+      gradeClass = "grade-nice";
+    } else if (pct >= 50) {
+      gradeMsg = `${dict.gradeOk} (${score} / ${totalQuestions})`;
+      gradeClass = "grade-ok";
+    } else {
+      gradeMsg = `${dict.gradeTryAgain} (${score} / ${totalQuestions})`;
+      gradeClass = "grade-tryagain";
+    }
+
+    banner.textContent = gradeMsg;
+    banner.className = gradeClass;
+
+    document.getElementById("finish-btn").style.display = "none";
+    document.getElementById("retake-btn").style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ==========================================================
+     10. RETAKE FUNCTIONALITY
+     ========================================================== */
+  function retakeQuiz() {
+    clearInterval(timerInterval);
+    secondsElapsed = 0;
+    score = 0;
+    submittedItems.clear();
+
+    document.getElementById("score-banner").style.display = "none";
+    document.getElementById("score-banner").className = "";
+    document.getElementById("finish-btn").style.display = "inline-block";
+    document.getElementById("retake-btn").style.display = "none";
+    document.getElementById("top-controls").style.display = "flex";
+    document.getElementById("start-screen").style.display = "block";
+    document.getElementById("quiz-screen").style.display = "none";
+    document.getElementById("progress-text").textContent = `0 / ${totalQuestions}`;
+
+    renderQuestions();
+  }
+
+  // Initialize on load
+  window.onload = function() {
+    changeLanguage();
+  };
+</script>
+
+</body>
+</html>
